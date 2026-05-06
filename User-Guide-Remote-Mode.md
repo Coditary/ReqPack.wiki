@@ -4,8 +4,8 @@
 
 ReqPack has two automation-oriented serve modes:
 
-1. `ReqPack serve --stdin`: read commands from stdin until EOF.
-2. `ReqPack serve --remote`: start a TCP server and execute commands from remote clients.
+1. `rqp serve --stdin`: read commands from stdin until EOF.
+2. `rqp serve --remote`: start a TCP server and execute commands from remote clients.
 
 This page covers remote TCP mode, `remote.lua` semantics, auth, supported protocols, and operational caveats.
 
@@ -14,8 +14,8 @@ This page covers remote TCP mode, `remote.lua` semantics, auth, supported protoc
 Examples:
 
 ```bash
-ReqPack serve --remote --bind 127.0.0.1 --port 4545 --token secret
-ReqPack serve --remote --json --readonly --max-connections 4
+rqp serve --remote --bind 127.0.0.1 --port 4545 --token secret
+rqp serve --remote --json --readonly --max-connections 4
 ```
 
 Important flags:
@@ -67,27 +67,27 @@ Notes:
 - a server user can authenticate with token, or with username/password basic auth
 - for basic auth, `username` defaults to the user ID if omitted
 - if at least one valid `users` entry exists, server prefers that user registry instead of fallback `--token` or `--username/--password`
-- in built-in `ReqPack remote` client, `auto` currently behaves like text mode; use explicit `json` if you want JSON client mode
+- in built-in `rqp remote` client, `auto` currently behaves like text mode; use explicit `json` if you want JSON client mode
 
 ## Connect as a Client
 
 Examples:
 
 ```bash
-ReqPack remote dev list apt
-ReqPack remote dev install apt curl
+rqp remote dev list apt
+rqp remote dev install apt curl
 ```
 
 Behavior:
 
-- if you pass a command, ReqPack sends it once and exits
-- if you pass only the profile name, ReqPack starts an interactive text session
+- if you pass a command, rqp sends it once and exits
+- if you pass only the profile name, rqp starts an interactive text session
 - interactive sessions therefore require text-mode behavior; do not use `protocol = "json"` if you want an interactive shell
 
 Example interactive flow:
 
 ```text
-ReqPack remote dev
+rqp remote dev
 list apt
 search npm react
 exit
@@ -98,7 +98,7 @@ exit
 There are two related behaviors to understand:
 
 - server behavior: when server runs without `--json`, it speaks text protocol and can also auto-detect raw JSON requests per connection
-- built-in `ReqPack remote` client behavior: `protocol = "json"` uses JSON mode, while `protocol = "text"` and `protocol = "auto"` both use text client mode today
+- built-in `rqp remote` client behavior: `protocol = "json"` uses JSON mode, while `protocol = "text"` and `protocol = "auto"` both use text client mode today
 
 Use `--json` only when you want to force JSON Lines for every client.
 
@@ -171,13 +171,13 @@ Important limitation:
 
 ## File Upload Behavior
 
-ReqPack can upload a local file through the text protocol when you run a remote install command that targets one local file.
+rqp can upload a local file through the text protocol when you run a remote install command that targets one local file.
 
 Examples that work in text mode:
 
 ```bash
-ReqPack remote dev install rqp ./my-tool.rqp
-ReqPack remote dev install dnf ./package.rpm
+rqp remote dev install rqp ./my-tool.rqp
+rqp remote dev install dnf ./package.rpm
 ```
 
 Restrictions:

@@ -293,9 +293,9 @@ When you add a new ecosystem, this is the practical minimum validation path:
 Useful commands:
 
 ```bash
-ReqPack audit <system> <package> --osv-feed ./test-data/osv --osv-refresh always
-ReqPack audit <system> --strict-ecosystem-mapping
-ReqPack sbom <system> --format json
+rqp audit <system> <package> --osv-feed ./test-data/osv --osv-refresh always
+rqp audit <system> --strict-ecosystem-mapping
+rqp sbom <system> --format json
 ```
 
 If audit fails with ecosystem-mapping or unresolved-version errors, fix those before calling the plugin production-ready.
@@ -364,7 +364,7 @@ This becomes especially important when `security.requireThinLayer = true`.
 - Return realistic `PackageInfo` records. `info` and `outdated` should not be placeholders in mature plugins.
 - Prefer deterministic shell commands and parse outputs conservatively.
 - Use `plugin.fileExtensions` if local-file inference makes sense.
-- Test plugin through actual `ReqPack` commands because runtime contract is behavioral, not only structural.
+- Test plugin through actual `rqp` commands because runtime contract is behavioral, not only structural.
 
 ## Related Pages
 

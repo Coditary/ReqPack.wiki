@@ -24,12 +24,12 @@ The actual work is still done by plugins such as `dnf`, `maven`, `sys`, and the 
 
 ```bash
 tar -xzf "rqp-vX.Y.Z-x86_64-linux.tar.gz"
-chmod +x ReqPack
+chmod +x rqp
 mkdir -p ~/.local/bin
-ln -sf "$(pwd)/ReqPack" ~/.local/bin/rqp
+ln -sf "$(pwd)/rqp" ~/.local/bin/rqp
 ```
 
-If you prefer the binary name `ReqPack`, put the binary directly on `PATH` instead of symlinking it to `rqp`.
+Move `rqp` somewhere on your `PATH`, for example `~/.local/bin/rqp`.
 
 ### Option 2: build from source on Ubuntu or Debian
 
@@ -77,22 +77,22 @@ ctest --test-dir build --output-on-failure
 Run it with:
 
 ```bash
-./build/ReqPack --help
+./build/rqp --help
 ```
 
 ## First Commands
 
 ```bash
-ReqPack install apt curl git
-ReqPack install npm express lodash brew jq
-ReqPack install apt:curl npm:express
+rqp install apt curl git
+rqp install npm express lodash brew jq
+rqp install apt:curl npm:express
 
-ReqPack remove apt curl
-ReqPack update --all
-ReqPack list apt
-ReqPack search dnf python3
-ReqPack info npm express
-ReqPack outdated
+rqp remove apt curl
+rqp update --all
+rqp list apt
+rqp search dnf python3
+rqp info npm express
+rqp outdated
 ```
 
 Parsing rule:
@@ -100,7 +100,7 @@ Parsing rule:
 - each bare system token starts a new group,
 - packages after that token belong to that system until next system token appears.
 
-So `ReqPack install npm express lodash brew jq` means: install `express` and `lodash` through `npm`, then install `jq` through `brew`.
+So `rqp install npm express lodash brew jq` means: install `express` and `lodash` through `npm`, then install `jq` through `brew`.
 
 For scripts and CI, scoped form such as `apt:curl npm:express` is usually clearest because it removes grouping ambiguity.
 
@@ -134,9 +134,9 @@ return {
 Install from current directory or another project directory:
 
 ```bash
-ReqPack install .
-ReqPack install ./myproject
-ReqPack install /absolute/path/to/project
+rqp install .
+rqp install ./myproject
+rqp install /absolute/path/to/project
 ```
 
 ## Install Local Files and Archives
@@ -147,8 +147,8 @@ Within one system group, use either package names or one local target, not both.
 Examples:
 
 ```bash
-ReqPack install brew ./my-formula.rb
-ReqPack install rqp ./my-tool.rqp
+rqp install brew ./my-formula.rb
+rqp install rqp ./my-tool.rqp
 ```
 
 If a plugin declares file extensions, ReqPack can infer the system automatically for local files.
@@ -160,7 +160,7 @@ Examples from current plugins:
 If ReqPack cannot infer the system, use explicit form:
 
 ```bash
-ReqPack install <system> <path>
+rqp install <system> <path>
 ```
 
 ## Snapshot and Restore
@@ -168,8 +168,8 @@ ReqPack install <system> <path>
 ReqPack can snapshot installed state into a portable `reqpack.lua` manifest:
 
 ```bash
-ReqPack snapshot --output reqpack.lua
-ReqPack install .
+rqp snapshot --output reqpack.lua
+rqp install .
 ```
 
 Important:
@@ -184,7 +184,7 @@ There are two useful stdin modes.
 ### Install-only batch mode
 
 ```bash
-printf 'install dnf curl\ninstall npm express\n' | ReqPack install --stdin
+printf 'install dnf curl\ninstall npm express\n' | rqp install --stdin
 ```
 
 Use this when every stdin line is a full `install` command.
@@ -192,7 +192,7 @@ Use this when every stdin line is a full `install` command.
 ### Mixed-command stdin server
 
 ```bash
-printf 'install dnf curl\nlist dnf\n' | ReqPack serve --stdin
+printf 'install dnf curl\nlist dnf\n' | rqp serve --stdin
 ```
 
 Use this when you want a local long-running command reader that accepts mixed commands, not just install lines.
@@ -203,7 +203,7 @@ Plugins receive host information through `context.host` and `reqpack.host`.
 ReqPack caches that snapshot and can refresh it on demand:
 
 ```bash
-ReqPack host refresh
+rqp host refresh
 ```
 
 This is useful after major OS or environment changes, or while developing plugins that branch on host details.
@@ -222,29 +222,29 @@ This is useful after major OS or environment changes, or while developing plugin
 Examples:
 
 ```bash
-ReqPack --dry-run install apt curl git
-ReqPack --config ~/.config/reqpack/dev.lua list apt
-ReqPack --registry ~/reqpack-dev/registry update --all
-ReqPack --jobs-max update apt --all
+rqp --dry-run install apt curl git
+rqp --config ~/.config/reqpack/dev.lua list apt
+rqp --registry ~/reqpack-dev/registry update --all
+rqp --jobs-max update apt --all
 ```
 
 ## Self-update and Wrapper Refresh
 
-`ReqPack update` has three different meanings.
+`rqp update` has three different meanings.
 
 ```bash
-ReqPack update
-ReqPack update --all
-ReqPack update dnf
-ReqPack update dnf --all
-ReqPack update sys pip
+rqp update
+rqp update --all
+rqp update dnf
+rqp update dnf --all
+rqp update sys pip
 ```
 
-- `ReqPack update` rebuilds ReqPack itself from the configured Git repository.
-- `ReqPack update --all` refreshes all known registry-backed plugin wrappers.
-- `ReqPack update <system>` refreshes one registry-backed plugin wrapper.
-- `ReqPack update <system> --all` updates all packages for that ecosystem.
-- `ReqPack update sys <tool>` updates a package-manager binary through the `sys` plugin layer.
+- `rqp update` rebuilds ReqPack itself from the configured Git repository.
+- `rqp update --all` refreshes all known registry-backed plugin wrappers.
+- `rqp update <system>` refreshes one registry-backed plugin wrapper.
+- `rqp update <system> --all` updates all packages for that ecosystem.
+- `rqp update sys <tool>` updates a package-manager binary through the `sys` plugin layer.
 
 Self-update requires local Git and local build tooling.
 Release-binary users still need a working toolchain if they want self-update to succeed.

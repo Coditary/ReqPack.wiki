@@ -142,7 +142,7 @@ Responsibilities:
 
 Responsibilities:
 
-- run ReqPack commands over TCP,
+- run rqp commands over TCP,
 - support text and JSON client modes,
 - handle auth, readonly mode, upload installs, and admin operations.
 

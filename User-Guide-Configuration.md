@@ -134,7 +134,7 @@ This is how proxy plugins such as `plugins/java/java.lua` choose their real targ
 You can override a proxy default from the CLI too:
 
 ```bash
-ReqPack -Dproxy.java.default=gradle install java org.junit:junit:4.13.2
+rqp -Dproxy.java.default=gradle install java org.junit:junit:4.13.2
 ```
 
 ## Registry and Plugin Source Config
@@ -214,14 +214,14 @@ Notes:
 These are especially useful during development and CI.
 
 ```bash
-ReqPack --config ~/reqpack/dev.lua list apt
-ReqPack --registry ~/reqpack-dev/registry update --all
-ReqPack --plugin-dir ./plugins list dnf
-ReqPack --jobs 8 update --all
-ReqPack --jobs-max update apt --all
-ReqPack --no-proxy-expansion install java org.junit:junit:4.13.2
-ReqPack --no-auto-load-plugins list dnf
-ReqPack --archive-password secret install rqp ./artifact.rqp
+rqp --config ~/reqpack/dev.lua list apt
+rqp --registry ~/reqpack-dev/registry update --all
+rqp --plugin-dir ./plugins list dnf
+rqp --jobs 8 update --all
+rqp --jobs-max update apt --all
+rqp --no-proxy-expansion install java org.junit:junit:4.13.2
+rqp --no-auto-load-plugins list dnf
+rqp --archive-password secret install rqp ./artifact.rqp
 ```
 
 ## Environment-sensitive Values

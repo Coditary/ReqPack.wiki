@@ -7,10 +7,10 @@ This page covers what audit input means, how exit codes work, and which settings
 
 ## What Audit Targets Mean
 
-- `ReqPack audit`: audit installed packages across default systems.
-- `ReqPack audit <system>`: audit installed packages reported by that system.
-- `ReqPack audit <system> <package>` or scoped specs such as `npm:react`: audit explicit requested packages.
-- `ReqPack audit .` or `ReqPack audit ./reqpack.lua`: audit manifest contents.
+- `rqp audit`: audit installed packages across default systems.
+- `rqp audit <system>`: audit installed packages reported by that system.
+- `rqp audit <system> <package>` or scoped specs such as `npm:react`: audit explicit requested packages.
+- `rqp audit .` or `rqp audit ./reqpack.lua`: audit manifest contents.
 
 ## Audit Basics
 
@@ -24,18 +24,18 @@ ReqPack can audit:
 Examples:
 
 ```bash
-ReqPack audit
-ReqPack audit npm react
-ReqPack audit npm:react maven:org.junit:junit
-ReqPack audit .
-ReqPack audit ./reqpack.lua
-ReqPack audit --format cyclonedx-vex-json --output audit.json
-ReqPack audit --format sarif --output audit.sarif
+rqp audit
+rqp audit npm react
+rqp audit npm:react maven:org.junit:junit
+rqp audit .
+rqp audit ./reqpack.lua
+rqp audit --format cyclonedx-vex-json --output audit.json
+rqp audit --format sarif --output audit.sarif
 ```
 
 ### Exit-code behavior
 
-- without `--output`, `ReqPack audit` exits with `1` when findings exist,
+- without `--output`, `rqp audit` exits with `1` when findings exist,
 - with `--output`, export still succeeds and exits with `0`.
 
 This matters in CI.
@@ -46,10 +46,10 @@ If you want both a file and a failing pipeline, check the exported results expli
 ReqPack can export inventory as table, JSON, or CycloneDX JSON.
 
 ```bash
-ReqPack sbom
-ReqPack sbom apt npm
-ReqPack sbom --format json
-ReqPack sbom --format cyclonedx-json --output sbom.json
+rqp sbom
+rqp sbom apt npm
+rqp sbom --format json
+rqp sbom --format cyclonedx-json --output sbom.json
 ```
 
 Useful flags:
@@ -85,10 +85,10 @@ security = {
 CLI overrides exist for the same areas:
 
 ```bash
-ReqPack install npm react --prompt-on-unsafe --severity-threshold high
-ReqPack install npm react --abort-on-unsafe --score-threshold 7.5
-ReqPack audit . --osv-feed ./test-data/osv --osv-refresh always
-ReqPack audit . --ignore-vuln CVE-2024-0001 --allow-vuln GHSA-1234-5678
+rqp install npm react --prompt-on-unsafe --severity-threshold high
+rqp install npm react --abort-on-unsafe --score-threshold 7.5
+rqp audit . --osv-feed ./test-data/osv --osv-refresh always
+rqp audit . --ignore-vuln CVE-2024-0001 --allow-vuln GHSA-1234-5678
 ```
 
 ## How ReqPack Decides Ecosystems
@@ -120,7 +120,7 @@ This is the most useful setup when you are developing new plugins, audit rules, 
 ReqPack accepts local filesystem paths as well as HTTP URLs for `security.osvFeedUrl` and `--osv-feed`.
 
 ```bash
-ReqPack audit . --osv-feed ./test-data/osv --osv-refresh always
+rqp audit . --osv-feed ./test-data/osv --osv-refresh always
 ```
 
 Or in config:
@@ -137,7 +137,7 @@ That lets you run deterministic audit tests without depending on the live upstre
 ### 2. Use a dedicated local database path
 
 ```bash
-ReqPack audit . --osv-db /tmp/reqpack-osv-dev --osv-refresh always
+rqp audit . --osv-db /tmp/reqpack-osv-dev --osv-refresh always
 ```
 
 This avoids polluting your normal local vulnerability database while testing.
@@ -152,7 +152,7 @@ That will expose missing `osvEcosystem` metadata or bad config mappings quickly.
 If your plugin cannot reliably resolve versions yet, use:
 
 ```bash
-ReqPack install myplugin foo --fail-on-unresolved-version
+rqp install myplugin foo --fail-on-unresolved-version
 ```
 
 That forces you to fix `resolvePackage()` or package metadata before treating plugin's audit integration as production-ready.

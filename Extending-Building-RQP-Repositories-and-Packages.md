@@ -9,7 +9,7 @@ Use this when you want ReqPack to install your own artifacts directly through th
 Two common points of confusion:
 
 - `.rqp` packages are native packages installed by ReqPack itself, not wrapper plugins.
-- `reqpack.lua` inside `.rqp` package is package hook manifest, not project-level manifest used by `ReqPack install .`.
+- `reqpack.lua` inside `.rqp` package is package hook manifest, not project-level manifest used by `rqp install .`.
 
 ## What `rqp` Actually Is
 
@@ -159,7 +159,7 @@ Do not invent alternatives yet.
 ## `reqpack.lua` Package Manifest
 
 Inside a `.rqp` package, `reqpack.lua` is a package manifest for hooks.
-It is not same thing as project `reqpack.lua` used to describe app dependencies for `ReqPack install .`.
+It is not same thing as project `reqpack.lua` used to describe app dependencies for `rqp install .`.
 
 Minimal valid form:
 

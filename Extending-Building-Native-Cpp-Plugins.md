@@ -16,7 +16,7 @@ Use a native plugin when:
 - you need tight integration with internal C++ services,
 - you need richer local runtime behavior than shelling out can provide,
 - you want behavior similar to the built-in `rqp` package manager,
-- you are willing to ship a rebuilt ReqPack binary.
+- you are willing to ship a rebuilt rqp binary.
 
 If you only want to wrap another CLI, prefer a Lua plugin.
 

@@ -27,14 +27,14 @@ In user commands, `system` means target ecosystem or plugin such as `apt`, `dnf`
 
 | Task | Page | Command or file |
 | --- | --- | --- |
-| Install packages | [Getting Started](User-Guide-Getting-Started) | `ReqPack install apt curl git` |
-| Install from manifest | [Getting Started](User-Guide-Getting-Started) | `ReqPack install .` |
+| Install packages | [Getting Started](User-Guide-Getting-Started) | `rqp install apt curl git` |
+| Install from manifest | [Getting Started](User-Guide-Getting-Started) | `rqp install .` |
 | Tune config | [Configuration](User-Guide-Configuration) | `~/.config/reqpack/config.lua` |
-| Audit vulnerabilities | [Security, Audit, and SBOM](User-Guide-Security-Audit-and-SBOM) | `ReqPack audit .` |
-| Export SBOM | [Security, Audit, and SBOM](User-Guide-Security-Audit-and-SBOM) | `ReqPack sbom --format cyclonedx-json --output sbom.json` |
-| Run server | [Remote Mode](User-Guide-Remote-Mode) | `ReqPack serve --remote --token secret` |
-| Connect to server | [Remote Mode](User-Guide-Remote-Mode) | `ReqPack remote dev list apt` |
-| Use native ReqPack packages | [Using Native `rqp` Packages](User-Guide-RQP-Packages) | `ReqPack install rqp my-tool` |
+| Audit vulnerabilities | [Security, Audit, and SBOM](User-Guide-Security-Audit-and-SBOM) | `rqp audit .` |
+| Export SBOM | [Security, Audit, and SBOM](User-Guide-Security-Audit-and-SBOM) | `rqp sbom --format cyclonedx-json --output sbom.json` |
+| Run server | [Remote Mode](User-Guide-Remote-Mode) | `rqp serve --remote --token secret` |
+| Connect to server | [Remote Mode](User-Guide-Remote-Mode) | `rqp remote dev list apt` |
+| Use native ReqPack packages | [Using Native `rqp` Packages](User-Guide-RQP-Packages) | `rqp install rqp my-tool` |
 
 ## Mental Model
 

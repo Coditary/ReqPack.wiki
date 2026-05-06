@@ -25,7 +25,7 @@ At a high level:
 - Remote runtime exposes the same command engine over sockets.
 
 Dynamic plugin loading is Lua-based today.
-Native `rqp` plugin is built into ReqPack binary.
+Native `rqp` plugin is built into rqp binary.
 
 ## Repository Areas
 
@@ -33,7 +33,6 @@ Native `rqp` plugin is built into ReqPack binary.
 - `src/main/include`: public and internal headers.
 - `plugins/`: local and built-in Lua plugin examples.
 - `tests/`: unit, integration, and coverage-oriented tests.
-- `ReqPack.wiki/`: wiki documentation.
 
 ## Related Pages
 

@@ -110,7 +110,7 @@ Rules enforced by parser and runtime:
 
 ## How Refresh Works
 
-`ReqPack update <system>` and `ReqPack update --all` can refresh plugin wrappers.
+`rqp update <system>` and `rqp update --all` can refresh plugin wrappers.
 
 Flow:
 

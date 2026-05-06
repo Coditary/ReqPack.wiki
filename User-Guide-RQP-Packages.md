@@ -39,8 +39,8 @@ Do not confuse `rqp.repositories` with `config.repositories`:
 ### Install from a repository
 
 ```bash
-ReqPack install rqp my-tool
-ReqPack install rqp my-tool@1.2.3
+rqp install rqp my-tool
+rqp install rqp my-tool@1.2.3
 ```
 
 Repository resolution chooses the best matching package for the current host architecture.
@@ -55,7 +55,7 @@ If you request only `my-tool@1.2.3`, ReqPack still picks highest matching releas
 ### Install from a local package file
 
 ```bash
-ReqPack install rqp ./my-tool.rqp
+rqp install rqp ./my-tool.rqp
 ```
 
 ### Install from an extracted archive or directory
@@ -63,16 +63,16 @@ ReqPack install rqp ./my-tool.rqp
 If the target directory contains a nested `.rqp` file, ReqPack can install it too.
 
 ```bash
-ReqPack install rqp ./artifact-dir
+rqp install rqp ./artifact-dir
 ```
 
 ## Manage Installed Native Packages
 
 ```bash
-ReqPack list rqp
-ReqPack info rqp my-tool
-ReqPack remove rqp my-tool
-ReqPack update rqp my-tool
+rqp list rqp
+rqp info rqp my-tool
+rqp remove rqp my-tool
+rqp update rqp my-tool
 ```
 
 Notes:

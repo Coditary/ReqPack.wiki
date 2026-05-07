@@ -23,13 +23,10 @@ The actual work is still done by plugins such as `dnf`, `maven`, `sys`, and the 
 ### Option 1: use a release binary
 
 ```bash
-tar -xzf "rqp-vX.Y.Z-x86_64-linux.tar.gz"
-chmod +x rqp
-mkdir -p ~/.local/bin
-ln -sf "$(pwd)/rqp" ~/.local/bin/rqp
+curl -fsSL https://raw.githubusercontent.com/Coditary/ReqPack/main/install.sh | sh
 ```
 
-Move `rqp` somewhere on your `PATH`, for example `~/.local/bin/rqp`.
+`install.sh` detects host target, downloads matching release binary, installs it to `~/.local/bin/rqp`, writes default self-update config if missing, then runs initial wrapper refresh and host refresh.
 
 ### Option 2: build from source on Ubuntu or Debian
 
@@ -240,14 +237,12 @@ rqp update dnf --all
 rqp update sys pip
 ```
 
-- `rqp update` rebuilds ReqPack itself from the configured Git repository.
+- `rqp update` downloads ReqPack release binary for current host from configured release source.
 - `rqp update --all` refreshes all known registry-backed plugin wrappers.
 - `rqp update <system>` refreshes one registry-backed plugin wrapper.
 - `rqp update <system> --all` updates all packages for that ecosystem.
 - `rqp update sys <tool>` updates a package-manager binary through the `sys` plugin layer.
 
-Self-update requires local Git and local build tooling.
-Release-binary users still need a working toolchain if they want self-update to succeed.
 Built-in `rqp` is not a registry-backed wrapper, so wrapper-refresh behavior mainly applies to Lua plugin systems.
 
 ## Related Pages

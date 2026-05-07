@@ -26,7 +26,7 @@ ReqPack follows XDG paths.
 - repository cache: `$XDG_DATA_HOME/reqpack/repos`
 - history: `$XDG_DATA_HOME/reqpack/history`
 - native `rqp` state: `$XDG_DATA_HOME/reqpack/rqp/state`
-- self-update repo/build/bin: `$XDG_DATA_HOME/reqpack/self/...`
+- self-update binaries: `$XDG_DATA_HOME/reqpack/self/bin`
 - OSV database: `$XDG_DATA_HOME/reqpack/security/osv`
 
 ### Cache locations
@@ -74,7 +74,8 @@ return {
     remoteUrl = "https://github.com/Coditary/rqp-registry.git",
   },
   selfUpdate = {
-    branch = "main",
+    releaseApiBaseUrl = "https://api.github.com",
+    releaseTag = "latest",
     linkPath = "~/.local/bin/rqp",
   },
 }
@@ -92,7 +93,7 @@ return {
 | `repositories` | per-ecosystem repository entries | Lets plugins consume custom package repositories |
 | `rqp` | `repositories`, `statePath` | Controls native ReqPack package repositories and installed state |
 | `remote` | `readonly`, `maxConnections` | Baseline server behavior for `serve --remote` |
-| `selfUpdate` | `repoUrl`, `branch`, `repoPath`, `buildPath`, `binaryDirectory`, `linkPath` | Controls self-update source and build locations |
+| `selfUpdate` | `repoUrl`, `releaseApiBaseUrl`, `releaseTag`, `binaryDirectory`, `linkPath` | Controls self-update release source and install locations |
 | `history` | `enabled`, `trackInstalled`, `historyPath` | Needed for snapshots and installed-state tracking |
 | `logging` | `level`, `consoleOutput`, `fileOutput`, `structuredFileOutput`, `enabledCategories` | Useful for debugging and CI logs |
 | `display` | `renderer`, `colors` | Controls plain vs color display output |

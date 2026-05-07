@@ -31,6 +31,7 @@ Native `rqp` plugin is built into rqp binary.
 
 - `src/main/cpp`: main implementation.
 - `src/main/include`: public and internal headers.
+- `src/main/cpp/core` and `src/main/include/core`: domain-oriented core folders such as `config`, `registry`, `planning`, `execution`, `security`, and `remote`.
 - `plugins/`: local and built-in Lua plugin examples.
 - `tests/`: unit, integration, and coverage-oriented tests.
 

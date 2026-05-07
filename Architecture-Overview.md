@@ -38,8 +38,8 @@ Responsibilities:
 
 ### Configuration
 
-- `src/main/include/core/configuration.h`
-- `src/main/cpp/core/configuration.cpp`
+- `src/main/include/core/config/configuration.h`
+- `src/main/cpp/core/config/configuration.cpp`
 
 Responsibilities:
 
@@ -51,11 +51,11 @@ Responsibilities:
 
 ### Registry and plugin database
 
-- `src/main/include/core/registry.h`
-- `src/main/cpp/core/registry.cpp`
-- `src/main/include/core/registry_database.h`
-- `src/main/cpp/core/registry_database.cpp`
-- `src/main/cpp/core/registry_json_parser.cpp`
+- `src/main/include/core/registry/registry.h`
+- `src/main/cpp/core/registry/registry.cpp`
+- `src/main/include/core/registry/registry_database.h`
+- `src/main/cpp/core/registry/registry_database.cpp`
+- `src/main/cpp/core/registry/registry_json_parser.cpp`
 
 Responsibilities:
 
@@ -86,9 +86,9 @@ Registry-discovered and workspace plugins are Lua-based and run through `LuaBrid
 
 ### Planner and request resolution
 
-- `src/main/cpp/core/planner.cpp`
-- `src/main/cpp/core/planner_core.cpp`
-- `src/main/cpp/core/request_resolution.cpp`
+- `src/main/cpp/core/planning/planner.cpp`
+- `src/main/cpp/core/planning/planner_core.cpp`
+- `src/main/cpp/core/planning/request_resolution.cpp`
 
 Responsibilities:
 
@@ -99,10 +99,10 @@ Responsibilities:
 
 ### Validator and security services
 
-- `src/main/cpp/core/validator.cpp`
-- `src/main/cpp/core/vulnerability_sync_service.cpp`
-- `src/main/cpp/core/audit_exporter.cpp`
-- `src/main/cpp/core/sbom_exporter.cpp`
+- `src/main/cpp/core/security/validator.cpp`
+- `src/main/cpp/core/security/vulnerability_sync_service.cpp`
+- `src/main/cpp/core/export/audit_exporter.cpp`
+- `src/main/cpp/core/export/sbom_exporter.cpp`
 
 Responsibilities:
 
@@ -113,7 +113,7 @@ Responsibilities:
 
 ### Executor
 
-- `src/main/cpp/core/executor.cpp`
+- `src/main/cpp/core/execution/executor.cpp`
 
 Responsibilities:
 
@@ -125,7 +125,7 @@ Responsibilities:
 
 ### Orchestrator
 
-- `src/main/cpp/core/orchestrator.cpp`
+- `src/main/cpp/core/execution/orchestrator.cpp`
 
 Responsibilities:
 
@@ -136,9 +136,9 @@ Responsibilities:
 
 ### Remote runtime
 
-- `src/main/cpp/core/serve_remote.cpp`
-- `src/main/cpp/core/remote_client.cpp`
-- `src/main/cpp/core/remote_profiles.cpp`
+- `src/main/cpp/core/remote/serve_remote.cpp`
+- `src/main/cpp/core/remote/remote_client.cpp`
+- `src/main/cpp/core/remote/remote_profiles.cpp`
 
 Responsibilities:
 
@@ -152,12 +152,12 @@ Responsibilities:
 | --- | --- |
 | `src/main/cpp/main.cpp` | app startup and runtime mode selection |
 | `src/main/cpp/cli/cli.cpp` | command parsing and help text |
-| `src/main/cpp/core/configuration.cpp` | config loading, defaults, overrides |
-| `src/main/cpp/core/registry*.cpp` | registry database, refresh, trust, parsing |
-| `src/main/cpp/core/planner*.cpp` | graph planning and dependency logic |
-| `src/main/cpp/core/request_resolution.cpp` | proxy resolution and alias-aware request rewriting |
-| `src/main/cpp/core/executor.cpp` | action dispatch and runtime execution |
-| `src/main/cpp/core/orchestrator.cpp` | top-level workflow coordination |
+| `src/main/cpp/core/config/configuration.cpp` | config loading, defaults, overrides |
+| `src/main/cpp/core/registry/*.cpp` | registry database, refresh, trust, parsing |
+| `src/main/cpp/core/planning/*.cpp` | graph planning and dependency logic |
+| `src/main/cpp/core/planning/request_resolution.cpp` | proxy resolution and alias-aware request rewriting |
+| `src/main/cpp/core/execution/executor.cpp` | action dispatch and runtime execution |
+| `src/main/cpp/core/execution/orchestrator.cpp` | top-level workflow coordination |
 | `src/main/cpp/plugins/lua_bridge.cpp` | Lua plugin runtime bridge |
 | `src/main/cpp/plugins/rq_plugin.cpp` | built-in native `rqp` package manager |
 | `plugins/` | local Lua plugin sources |

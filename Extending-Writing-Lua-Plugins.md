@@ -300,6 +300,81 @@ rqp sbom <system> --format json
 
 If audit fails with ecosystem-mapping or unresolved-version errors, fix those before calling the plugin production-ready.
 
+## Hermetic Plugin Conformance With `rqp test-plugin`
+
+ReqPack now ships a hermetic plugin test command for wrapper/plugin authors.
+
+Use it when you want to validate plugin behavior without talking to a real package manager:
+
+```bash
+rqp test-plugin --plugin ./plugins/demo --case ./cases/install.lua
+rqp test-plugin --plugin demo --cases ./tests/plugins/demo
+rqp test-plugin --plugin demo --preset core --report ./plugin-test-report.json
+```
+
+Supported inputs:
+
+- `--plugin <value>`: plugin id, plugin directory, or direct script path
+- `--case <file.lua>`: add one Lua case file
+- `--cases <dir>`: add all `*.lua` files in directory
+- `--preset core`: add preset cases from `<plugin>/.reqpack-test/core/`
+- `--report <file.json>`: write JSON summary report
+
+Case files are Lua tables, not JSON.
+That keeps runtime small because ReqPack already embeds Lua.
+
+Minimal case:
+
+```lua
+return {
+  name = "install success",
+  request = {
+    action = "install",
+    system = "demo",
+    packages = {
+      { name = "curl", version = "8.0" }
+    }
+  },
+  fakeExec = {
+    {
+      match = "demo-pm install curl",
+      exitCode = 0,
+      stdout = "ok\n",
+      stderr = "",
+      success = true,
+    }
+  },
+  expect = {
+    success = true,
+    commands = { "demo-pm install curl" },
+    stdout = { "ok\n" },
+    events = { "installed", "success" },
+    eventPayloads = {
+      installed = "{name=curl}",
+      success = "ok",
+    },
+  }
+}
+```
+
+What ReqPack checks today:
+
+- command strings executed through `context.exec.run(...)` or `reqpack.exec.run(...)`
+- boolean success/failure
+- fake stdout and stderr returned by command layer
+- emitted event names
+- event payload text
+- registered artifacts
+- first query result count/name/version
+
+Practical advice:
+
+- Use explicit `match` strings that uniquely identify one command.
+- Keep fake stdout deterministic and easy to parse.
+- Add at least one failure case, not only happy paths.
+- Put reusable baseline cases in `.reqpack-test/core/` so `--preset core` works.
+- Still run a few real smoke tests later for target OS/package manager.
+
 ## `resolveProxyRequest()` for Proxy Plugins
 
 Proxy plugins should not implement real package-manager behavior directly.

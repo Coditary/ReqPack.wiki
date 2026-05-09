@@ -130,7 +130,7 @@ planner = {
 }
 ```
 
-This is how proxy plugins such as `plugins/java/java.lua` choose their real target ecosystem.
+This is how proxy plugins such as `plugins/java/run.lua` choose their real target ecosystem.
 
 You can override a proxy default from the CLI too:
 

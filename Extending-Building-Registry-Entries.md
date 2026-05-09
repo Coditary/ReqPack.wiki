@@ -131,7 +131,7 @@ Registry records can reference:
 - a bundle source that materializes a directory,
 - an alias to another plugin.
 
-Bundle source means ReqPack copies whole plugin directory, not only single `.lua` file. This is how helper files and `bootstrap.lua` can travel with plugin.
+Bundle source means ReqPack copies whole plugin directory, not only single `.lua` file. This is how `metadata.json`, `reqpack.lua`, `run.lua`, helper files, and `scripts/` travel with plugin.
 
 Thin wrapper trust matters when `security.requireThinLayer = true`.
 In that mode, ReqPack compares runtime plugin metadata against the registry trust record.

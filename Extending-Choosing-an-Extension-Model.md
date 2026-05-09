@@ -15,9 +15,9 @@ Use a Lua wrapper plugin if:
 
 Examples from this repository:
 
-- `plugins/dnf/dnf.lua`
-- `plugins/maven/maven.lua`
-- `plugins/sys/sys.lua`
+- `plugins/dnf/run.lua`
+- `plugins/maven/run.lua`
+- `plugins/sys/run.lua`
 
 This is the default recommendation for most ecosystems.
 
@@ -31,7 +31,7 @@ Use a proxy plugin if:
 
 Example:
 
-- `plugins/java/java.lua`
+- `plugins/java/run.lua`
 
 The Java proxy does not install packages by itself.
 It resolves requests to a real target such as `maven` or `gradle`.

@@ -25,7 +25,7 @@ This state defines known plugins, aliases, hashes, trust metadata, and source ma
 
 - `registry.pluginDirectory/<plugin>/...`
 
-This is where refreshed Lua plugin scripts, optional `bootstrap.lua`, and bundle files end up before loading.
+This is where refreshed plugin bundles end up before loading, typically with `metadata.json`, `reqpack.lua`, `run.lua`, and `scripts/`.
 
 ### History state
 

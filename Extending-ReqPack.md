@@ -13,8 +13,8 @@ Choosing the right one early saves a lot of work.
 
 | Model | Best for | Typical implementation |
 | --- | --- | --- |
-| Lua wrapper plugin | wrap an existing package manager | `plugins/<name>/<name>.lua` |
-| Lua proxy plugin | route a logical ecosystem to real backends | `plugins/java/java.lua` style |
+| Lua wrapper plugin | wrap an existing package manager | `plugins/<name>/run.lua` bundle |
+| Lua proxy plugin | route a logical ecosystem to real backends | `plugins/java/run.lua` style |
 | Registry entry | distribute existing plugins centrally and attach trust metadata | registry JSON + existing plugin source |
 | Native `rqp` package | package your own artifacts for ReqPack-native install/remove/update | `.rqp` package + repository index |
 | Native C++ plugin | deep integration, performance, or non-Lua runtime needs | modify ReqPack source, implement `IPlugin`, rebuild binary |

@@ -8,26 +8,32 @@ This page describes normal wrapper or proxy plugins loaded through `LuaBridge`, 
 
 ## Where Plugins Live
 
-Local plugin layout:
+Local plugin bundle layout:
 
 ```text
 plugins/
   <plugin-id>/
-    <plugin-id>.lua
-    bootstrap.lua        # optional
+    metadata.json
+    reqpack.lua
+    run.lua
+    scripts/
+      install.lua
+      remove.lua
 ```
 
 Important:
 
 - plugin implementation must expose global `plugin` table,
-- optional bootstrap hook is global `bootstrap()` function in `bootstrap.lua`, not `plugin.bootstrap()`.
+- `metadata.json.name` is plugin id used for discovery,
+- planner and executor dependencies belong in `reqpack.lua` `depends`,
+- `scripts/install.lua` and `scripts/remove.lua` must exist even if they only return `true`.
 
 Examples in this repo:
 
-- `plugins/dnf/dnf.lua`
-- `plugins/maven/maven.lua`
-- `plugins/java/java.lua`
-- `plugins/sys/sys.lua`
+- `plugins/dnf/run.lua`
+- `plugins/maven/run.lua`
+- `plugins/java/run.lua`
+- `plugins/sys/run.lua`
 
 ## Required Plugin Contract
 
@@ -140,7 +146,6 @@ ReqPack exposes a rich plugin context.
 context.plugin.id
 context.plugin.dir
 context.plugin.script
-context.plugin.bootstrap
 ```
 
 ### Flags and host info
@@ -314,7 +319,7 @@ rqp test-plugin --plugin demo --preset core --report ./plugin-test-report.json
 
 Supported inputs:
 
-- `--plugin <value>`: plugin id, plugin directory, or direct script path
+- `--plugin <value>`: plugin id, plugin bundle directory, or direct script path
 - `--case <file.lua>`: add one Lua case file
 - `--cases <dir>`: add all `*.lua` files in directory
 - `--preset core`: add preset cases from `<plugin>/.reqpack-test/core/`

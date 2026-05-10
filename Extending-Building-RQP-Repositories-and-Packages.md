@@ -19,11 +19,101 @@ It is not a Lua wrapper around another package manager.
 It provides:
 
 - local `.rqp` package install,
+- builtin `rqp pack` package build,
 - repository-based package install,
 - installed-state tracking,
 - package hooks,
 - manifest-based cleanup for removals,
 - simple package resolution for updates and queries.
+
+## Building Packages With `rqp pack`
+
+Builtin native package build mode is:
+
+```bash
+rqp pack ./my-package
+rqp pack ./my-package --output ./dist/my-package.rqp
+rqp pack ./my-package --payload-dir ./rootfs
+```
+
+Do not confuse this with plugin-native pack mode:
+
+```bash
+rqp pack <system> <project-dir>
+```
+
+That second form dispatches to optional plugin `pack(...)` support and is not builtin `.rqp` builder.
+
+### Required input files
+
+Builtin `rqp pack <project-dir>` requires at least:
+
+- `metadata.json`
+- `reqpack.lua`
+- valid hook files referenced by `reqpack.lua`
+
+If `metadata.json` or `reqpack.lua` is missing, pack fails immediately.
+
+### Payload input modes
+
+Builtin pack accepts exactly one of these payload modes:
+
+1. no payload at all
+2. embedded payload tree at `<project-dir>/payload-tree/`
+3. prebuilt payload files at `<project-dir>/payload/` plus `<project-dir>/hashes/`
+4. external payload tree via `--payload-dir <path>`
+
+Validation rules enforced by builder:
+
+- `payload-tree/` cannot be combined with `--payload-dir`
+- `payload-tree/` cannot be combined with existing `payload/` or `hashes/`
+- `payload/` and `hashes/` must either both exist or both be absent
+- if `metadata.payload` exists, one real payload mode must exist too
+
+### Output behavior
+
+- default output path is `<project-dir-parent>/<metadata.name>.rqp`
+- relative `--output` paths are resolved from current working directory
+- output directory is created automatically when possible
+- produced archive is validated by loading it back through `RqPackageReader`
+
+If output already exists:
+
+- `--force` overwrites it
+- otherwise interactive mode prompts
+- non-interactive mode fails with `Use --force to overwrite.`
+
+### Payload generation details
+
+When source is `payload-tree/` or `--payload-dir`, builtin pack:
+
+- walks payload tree
+- builds `payload/payload.tar.zst`
+- computes `hashes/payload.sha256`
+- writes normalized `metadata.payload`
+
+When source is prebuilt `payload/` plus `hashes/`, builtin pack validates that metadata and files match expected hardcoded shape.
+
+### Practical minimal project
+
+```text
+my-tool/
+  metadata.json
+  reqpack.lua
+  scripts/
+    install.lua
+  payload-tree/
+    usr/
+      local/
+        bin/
+          my-tool
+```
+
+Then build:
+
+```bash
+rqp pack ./my-tool --output ./dist/my-tool.rqp
+```
 
 ## `rqp` Repository Index Format
 

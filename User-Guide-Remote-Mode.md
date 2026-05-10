@@ -1,6 +1,6 @@
 # Remote Mode
 
-[Prev: Security, Audit, and SBOM](User-Guide-Security-Audit-and-SBOM) | [Up: User Guide](User-Guide) | [Next: Using Native `rqp` Packages](User-Guide-RQP-Packages)
+[Prev: Output and Report Formats](User-Guide-Output-and-Report-Formats) | [Up: User Guide](User-Guide) | [Next: Remote Protocol Reference](User-Guide-Remote-Protocol-Reference)
 
 ReqPack has two automation-oriented serve modes:
 
@@ -248,7 +248,8 @@ For example, if you start with `--readonly`, the server stays readonly even if `
 ## Related Pages
 
 - [Configuration](User-Guide-Configuration)
+- [Remote Protocol Reference](User-Guide-Remote-Protocol-Reference)
 - [Architecture Overview](Architecture-Overview)
 - [Execution Flow](Architecture-Execution-Flow)
-
-[Prev: Security, Audit, and SBOM](User-Guide-Security-Audit-and-SBOM) | [Up: User Guide](User-Guide) | [Next: Using Native `rqp` Packages](User-Guide-RQP-Packages)
+ 
+[Prev: Output and Report Formats](User-Guide-Output-and-Report-Formats) | [Up: User Guide](User-Guide) | [Next: Remote Protocol Reference](User-Guide-Remote-Protocol-Reference)

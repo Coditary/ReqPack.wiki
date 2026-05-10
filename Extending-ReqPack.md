@@ -1,6 +1,6 @@
 # Extending ReqPack
 
-[Prev: Using Native `rqp` Packages](User-Guide-RQP-Packages) | [Home](Home) | [Next: Choosing an Extension Model](Extending-Choosing-an-Extension-Model)
+[Prev: Troubleshooting](User-Guide-Troubleshooting) | [Home](Home) | [Next: Choosing an Extension Model](Extending-Choosing-an-Extension-Model)
 
 This section is for developers who want to add new ecosystems, custom package sources, or ReqPack-native packages.
 Extension work in ReqPack happens at several different layers: plugin behavior, registry distribution, native `rqp` packaging, and core C++ internals.
@@ -26,9 +26,11 @@ Native C++ path is source-level work inside ReqPack, not a drop-in shared-librar
 
 1. [Choosing an Extension Model](Extending-Choosing-an-Extension-Model)
 2. [Writing Lua Plugins](Extending-Writing-Lua-Plugins)
-3. [Building Registry Entries](Extending-Building-Registry-Entries)
-4. [Building `rqp` Packages and Repositories](Extending-Building-RQP-Repositories-and-Packages)
-5. [Building Native C++ Plugins](Extending-Building-Native-Cpp-Plugins)
+3. [Lua Plugin Cookbook](Extending-Lua-Plugin-Cookbook)
+4. [Testing Lua Plugins](Extending-Testing-Lua-Plugins)
+5. [Building Registry Entries](Extending-Building-Registry-Entries)
+6. [Building `rqp` Packages and Repositories](Extending-Building-RQP-Repositories-and-Packages)
+7. [Building Native C++ Plugins](Extending-Building-Native-Cpp-Plugins)
 
 ## What You Can Extend
 
@@ -53,8 +55,10 @@ If you are not sure what to build, use this order:
 
 - [Choosing an Extension Model](Extending-Choosing-an-Extension-Model)
 - [Writing Lua Plugins](Extending-Writing-Lua-Plugins)
+- [Lua Plugin Cookbook](Extending-Lua-Plugin-Cookbook)
+- [Testing Lua Plugins](Extending-Testing-Lua-Plugins)
 - [Building Registry Entries](Extending-Building-Registry-Entries)
 - [Building `rqp` Packages and Repositories](Extending-Building-RQP-Repositories-and-Packages)
 - [Building Native C++ Plugins](Extending-Building-Native-Cpp-Plugins)
 
-[Prev: Using Native `rqp` Packages](User-Guide-RQP-Packages) | [Home](Home) | [Next: Choosing an Extension Model](Extending-Choosing-an-Extension-Model)
+[Prev: Troubleshooting](User-Guide-Troubleshooting) | [Home](Home) | [Next: Choosing an Extension Model](Extending-Choosing-an-Extension-Model)

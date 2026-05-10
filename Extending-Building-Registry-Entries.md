@@ -1,6 +1,6 @@
 # Building Registry Entries
 
-[Prev: Writing Lua Plugins](Extending-Writing-Lua-Plugins) | [Up: Extending ReqPack](Extending-ReqPack) | [Next: Building `rqp` Packages and Repositories](Extending-Building-RQP-Repositories-and-Packages)
+[Prev: Testing Lua Plugins](Extending-Testing-Lua-Plugins) | [Up: Extending ReqPack](Extending-ReqPack) | [Next: Building `rqp` Packages and Repositories](Extending-Building-RQP-Repositories-and-Packages)
 
 The registry tells ReqPack where plugin wrappers come from and what trust metadata they carry.
 It is distribution and trust layer, not plugin implementation layer.
@@ -150,4 +150,4 @@ In that mode, ReqPack compares runtime plugin metadata against the registry trus
 - [Writing Lua Plugins](Extending-Writing-Lua-Plugins)
 - [Data, State, and Trust](Architecture-Data-State-and-Trust)
 
-[Prev: Writing Lua Plugins](Extending-Writing-Lua-Plugins) | [Up: Extending ReqPack](Extending-ReqPack) | [Next: Building `rqp` Packages and Repositories](Extending-Building-RQP-Repositories-and-Packages)
+[Prev: Testing Lua Plugins](Extending-Testing-Lua-Plugins) | [Up: Extending ReqPack](Extending-ReqPack) | [Next: Building `rqp` Packages and Repositories](Extending-Building-RQP-Repositories-and-Packages)

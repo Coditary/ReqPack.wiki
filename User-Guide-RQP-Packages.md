@@ -1,6 +1,6 @@
 # Using Native `rqp` Packages
 
-[Prev: Remote Mode](User-Guide-Remote-Mode) | [Up: User Guide](User-Guide) | [Next: Extending ReqPack](Extending-ReqPack)
+[Prev: Remote Protocol Reference](User-Guide-Remote-Protocol-Reference) | [Up: User Guide](User-Guide) | [Next: Troubleshooting](User-Guide-Troubleshooting)
 
 `rqp` is ReqPack's built-in native package manager.
 Use it when you want ReqPack to install and track packages directly instead of wrapping another package manager such as `apt`, `dnf`, or `npm`.
@@ -122,4 +122,4 @@ If you want to **build** your own native packages or repositories, read:
 - [Building `rqp` Packages and Repositories](Extending-Building-RQP-Repositories-and-Packages)
 - [Choosing an Extension Model](Extending-Choosing-an-Extension-Model)
 
-[Prev: Remote Mode](User-Guide-Remote-Mode) | [Up: User Guide](User-Guide) | [Next: Extending ReqPack](Extending-ReqPack)
+[Prev: Remote Protocol Reference](User-Guide-Remote-Protocol-Reference) | [Up: User Guide](User-Guide) | [Next: Troubleshooting](User-Guide-Troubleshooting)

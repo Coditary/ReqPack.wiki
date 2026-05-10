@@ -1,6 +1,6 @@
 # Security, Audit, and SBOM
 
-[Prev: Configuration](User-Guide-Configuration) | [Up: User Guide](User-Guide) | [Next: Remote Mode](User-Guide-Remote-Mode)
+[Prev: Configuration Reference](User-Guide-Configuration-Reference) | [Up: User Guide](User-Guide) | [Next: Output and Report Formats](User-Guide-Output-and-Report-Formats)
 
 ReqPack adds shared security workflows on top of plugin-managed package operations.
 This page covers what audit input means, how exit codes work, and which settings actually change security behavior.
@@ -111,6 +111,122 @@ security = {
 
 If you enable `strictEcosystemMapping`, missing mappings become hard failures instead of silent gaps.
 
+## How Security DBs And Plugins Work Together
+
+ReqPack security flow has four parts:
+
+1. plugins describe security-relevant metadata,
+2. sync layer makes sure vulnerability DB has data for needed ecosystems,
+3. matcher resolves each package into ecosystem plus version-comparison rules,
+4. validator turns findings into continue/prompt/abort decision.
+
+### Plugin security metadata
+
+Plugins can expose `PluginSecurityMetadata`.
+Most important fields for audit are:
+
+- `osvEcosystem`: maps plugin system such as `dnf`, `maven`, or `npm` to canonical OSV ecosystem
+- `versionComparator`: tells matcher how to compare package versions for that ecosystem
+- `role`: can mark plugin as normal package manager or `security-provider`
+- `capabilities`, `ecosystemScopes`, `writeScopes`, `networkScopes`, `privilegeLevel`: mostly trust and policy metadata
+
+ReqPack uses metadata in several places:
+
+- validator and matcher prefer plugin `osvEcosystem` over config maps
+- sync service collects ecosystem scope from known plugins plus `security.osvEcosystemMap`
+- gateways can auto-discover plugins whose metadata `role` is `security-provider`
+
+If plugin does not expose `osvEcosystem`, ReqPack falls back to `security.ecosystemMap` / `security.osvEcosystemMap`.
+If nothing maps system, matcher emits `unsupported_ecosystem` finding.
+
+### Vulnerability database layout
+
+ReqPack stores advisory data in LMDB under `security.osvDatabasePath`.
+
+Important storage facts from source:
+
+- LMDB directory is created on demand
+- advisories are indexed by advisory id, alias id, and `ecosystem + normalized package name`
+- sync state such as `last_successful_sync_at`, `last_processed_modified`, and `ecosystem_scope` is stored in same DB
+- when ReqPack works per ecosystem through gateway prep or matcher fallback, it may use per-ecosystem subdirectories under index path / OSV DB path
+
+Relevant paths:
+
+- base OSV DB: `security.osvDatabasePath`
+- package index root: `security.indexPath`
+- if `indexPath` still default and `osvDatabasePath` changes, ReqPack aligns index root to OSV DB path
+
+### How sync works
+
+Before validation, ReqPack may call sync layer to make sure advisory data exists.
+
+High-level behavior:
+
+- `autoFetch = false`: validator only checks DB readiness, no automatic feed refresh
+- `osvRefreshMode = manual` with existing data: reuse local DB
+- `osvRefreshMode = manual` with empty DB and no explicit gateway scope: validator can continue without forcing initial download
+- `periodic`: refresh when `last_successful_sync_at` is older than `osvRefreshIntervalSeconds`
+- `always`: force refresh every time
+
+Feed modes:
+
+- local path in `osvFeedUrl`: full import from filesystem tree
+- HTTP(S) feed in `osvFeedUrl`: full sync downloads `<ecosystem>/all.zip` or `all.zip`, delta sync uses `modified_id.csv` plus `https://api.osv.dev/v1/vulns/<id>`
+
+Scope behavior:
+
+- sync service builds active ecosystem scope from explicit request, config maps, and plugin metadata
+- if ecosystem scope changes, ReqPack falls back from delta sync to full sync
+- overlay advisories from `security.osvOverlayPath` are loaded later by validator and merged into matching step, not into synced LMDB base feed
+
+### Gateways and backends
+
+`security.gateways` and `security.backends` are indirection layer above raw OSV sync.
+
+Current source-backed behavior:
+
+- if no gateways are configured, ReqPack uses `security.defaultGateway`
+- if no backend is configured or discovered, default backend is `osv`
+- configured gateway backend names are merged with discovered `security-provider` plugins
+- today only backend string `osv` has implementation
+- any other backend name currently yields low-severity `sync_warning` saying backend is not implemented yet
+
+For `osv` backend, ReqPack can override from `security.backends.osv`:
+
+- `feedUrl`
+- `refreshMode`
+- `refreshIntervalSeconds`
+- `overlayPath`
+
+### Matching step
+
+After sync, matcher processes packages from graph.
+
+Order is:
+
+1. resolve ecosystem from plugin metadata or config map
+2. read version comparator from plugin metadata if available
+3. emit `unresolved_version` if package version is missing
+4. load advisories for `ecosystem + package name` from per-ecosystem DB or base DB
+5. merge overlay advisories from `security.osvOverlayPath`
+6. drop withdrawn advisories unless `includeWithdrawnInReport = true`
+7. emit `vulnerability` findings for matching advisories
+
+Practical implication:
+
+- good plugin metadata improves both ecosystem mapping and version accuracy
+- feed DB provides baseline advisories
+- overlay path is best for local patches, temporary advisories, or deterministic tests
+
+Validator disposition rules from source:
+
+- `sync_error` always blocks
+- `unsupported_ecosystem` blocks only when `strictEcosystemMapping = true`
+- `unresolved_version` blocks only when `onUnresolvedVersion = "abort"`
+- unresolved-version findings prompt when `onUnresolvedVersion = "prompt"`
+- other findings block or prompt based on severity, score, and `onUnsafe` / `promptOnUnsafe`
+- if prompting is required while `interaction.interactive = false`, ReqPack aborts
+
 ## Testing Vulnerability Workflows Locally
 
 This is the most useful setup when you are developing new plugins, audit rules, or CI workflows.
@@ -210,6 +326,14 @@ sbom = {
 }
 ```
 
+Current exporter caveats:
+
+- `sbom.defaultOutputPath` is active
+- `sbom.includeDependencyEdges` is active
+- `sbom.skipMissingPackages` is active
+- `sbom.prettyPrint` is accepted by config and CLI override surface, but current exporter code does not read it
+- explicit versioned missing packages still fail even when `skipMissingPackages = true`
+
 ## Practical Recommendations
 
 - Use explicit versions when you care about audit accuracy.
@@ -221,7 +345,9 @@ sbom = {
 ## Related Pages
 
 - [Configuration](User-Guide-Configuration)
+- [Configuration Reference](User-Guide-Configuration-Reference)
+- [Output and Report Formats](User-Guide-Output-and-Report-Formats)
 - [Writing Lua Plugins](Extending-Writing-Lua-Plugins)
 - [Data, State, and Trust](Architecture-Data-State-and-Trust)
-
-[Prev: Configuration](User-Guide-Configuration) | [Up: User Guide](User-Guide) | [Next: Remote Mode](User-Guide-Remote-Mode)
+ 
+[Prev: Configuration Reference](User-Guide-Configuration-Reference) | [Up: User Guide](User-Guide) | [Next: Output and Report Formats](User-Guide-Output-and-Report-Formats)

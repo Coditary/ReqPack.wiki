@@ -18,6 +18,21 @@ This wiki is organized from three viewpoints:
 - ReqPack is extension-friendly: you can add thin Lua wrapper plugins, proxy plugins, native `rqp` packages, custom repositories, and native C++ plugins.
 - ReqPack is layered: CLI -> config -> registry -> planner -> validator -> executor -> plugin runtime.
 
+## CLI Cheat Sheet
+
+| Task | Command |
+| --- | --- |
+| Install packages | `rqp install apt curl git` |
+| Install manifest | `rqp install .` |
+| Refresh wrappers | `rqp update --all` |
+| Self-update ReqPack | `rqp update` |
+| Audit project | `rqp audit .` |
+| Export SBOM | `rqp sbom --format cyclonedx-json --output sbom.json` |
+| Snapshot installed state | `rqp snapshot --output reqpack.lua` |
+| Run non-interactive CI-safe command | `rqp install ... --non-interactive --stop-on-first-failure` |
+| Use more workers | `rqp update --all --jobs-max` |
+| Refresh host cache | `rqp host refresh` |
+
 ## Key Terms
 
 - **System**: user-facing ecosystem name in commands such as `apt`, `dnf`, `npm`, `rqp`, or proxy names such as `java`.
@@ -33,19 +48,25 @@ If your goal is **using ReqPack**:
 
 1. [User Guide](User-Guide)
 2. [Getting Started](User-Guide-Getting-Started)
-3. [Configuration](User-Guide-Configuration)
-4. [Security, Audit, and SBOM](User-Guide-Security-Audit-and-SBOM)
-5. [Remote Mode](User-Guide-Remote-Mode)
-6. [Using Native `rqp` Packages](User-Guide-RQP-Packages)
+3. [Command Reference](User-Guide-Command-Reference)
+4. [Configuration](User-Guide-Configuration)
+5. [Configuration Reference](User-Guide-Configuration-Reference)
+6. [Security, Audit, and SBOM](User-Guide-Security-Audit-and-SBOM)
+7. [Output and Report Formats](User-Guide-Output-and-Report-Formats)
+8. [Remote Mode](User-Guide-Remote-Mode)
+9. [Remote Protocol Reference](User-Guide-Remote-Protocol-Reference)
+10. [Using Native `rqp` Packages](User-Guide-RQP-Packages)
 
 If your goal is **adding your own ecosystem or package manager**:
 
 1. [Extending ReqPack](Extending-ReqPack)
 2. [Choosing an Extension Model](Extending-Choosing-an-Extension-Model)
 3. [Writing Lua Plugins](Extending-Writing-Lua-Plugins)
-4. [Building Registry Entries](Extending-Building-Registry-Entries)
-5. [Building `rqp` Packages and Repositories](Extending-Building-RQP-Repositories-and-Packages)
-6. [Building Native C++ Plugins](Extending-Building-Native-Cpp-Plugins)
+4. [Lua Plugin Cookbook](Extending-Lua-Plugin-Cookbook)
+5. [Testing Lua Plugins](Extending-Testing-Lua-Plugins)
+6. [Building Registry Entries](Extending-Building-Registry-Entries)
+7. [Building `rqp` Packages and Repositories](Extending-Building-RQP-Repositories-and-Packages)
+8. [Building Native C++ Plugins](Extending-Building-Native-Cpp-Plugins)
 
 If your goal is **understanding the system**:
 
@@ -60,9 +81,13 @@ If your goal is **understanding the system**:
 
 - [User Guide](User-Guide)
 - [Getting Started](User-Guide-Getting-Started)
+- [Command Reference](User-Guide-Command-Reference)
 - [Configuration](User-Guide-Configuration)
+- [Configuration Reference](User-Guide-Configuration-Reference)
 - [Security, Audit, and SBOM](User-Guide-Security-Audit-and-SBOM)
+- [Output and Report Formats](User-Guide-Output-and-Report-Formats)
 - [Remote Mode](User-Guide-Remote-Mode)
+- [Remote Protocol Reference](User-Guide-Remote-Protocol-Reference)
 - [Using Native `rqp` Packages](User-Guide-RQP-Packages)
 
 ### Extension documentation
@@ -70,6 +95,8 @@ If your goal is **understanding the system**:
 - [Extending ReqPack](Extending-ReqPack)
 - [Choosing an Extension Model](Extending-Choosing-an-Extension-Model)
 - [Writing Lua Plugins](Extending-Writing-Lua-Plugins)
+- [Lua Plugin Cookbook](Extending-Lua-Plugin-Cookbook)
+- [Testing Lua Plugins](Extending-Testing-Lua-Plugins)
 - [Building Registry Entries](Extending-Building-Registry-Entries)
 - [Building `rqp` Packages and Repositories](Extending-Building-RQP-Repositories-and-Packages)
 - [Building Native C++ Plugins](Extending-Building-Native-Cpp-Plugins)
@@ -84,6 +111,7 @@ If your goal is **understanding the system**:
 ## What This Wiki Covers
 
 - Where config, cache, registry, plugin, history, and security data live.
+- Which config knobs are active today versus accepted-but-partial runtime surface.
 - How to start ReqPack locally, through stdin automation, or as a remote server.
 - How to configure security policies and test vulnerability workflows locally.
 - How to create wrapper plugins, proxy plugins, native `rqp` packages, repositories, and native built-in package managers.

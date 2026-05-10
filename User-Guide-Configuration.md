@@ -1,6 +1,6 @@
 # Configuration
 
-[Prev: Getting Started](User-Guide-Getting-Started) | [Up: User Guide](User-Guide) | [Next: Security, Audit, and SBOM](User-Guide-Security-Audit-and-SBOM)
+[Prev: Command Reference](User-Guide-Command-Reference) | [Up: User Guide](User-Guide) | [Next: Configuration Reference](User-Guide-Configuration-Reference)
 
 ReqPack uses Lua config files plus CLI overrides.
 This page covers where files live, how precedence works, and which similar-looking concepts are easy to confuse.
@@ -54,6 +54,10 @@ ReqPack applies configuration in this order:
 3. CLI overrides such as `--config`, `--registry`, `--jobs`, `--non-interactive`, `--archive-password`, and security flags.
 
 That means `config.lua` is your baseline, while CLI flags are best for ad-hoc runs, CI jobs, and local experiments.
+
+Important path detail:
+
+- default XDG paths and `~` expansion follow invoking user home, even under `sudo`, unless explicit `XDG_*` vars override them
 
 ## Minimal Daily-use Example
 
@@ -166,6 +170,8 @@ Notes:
 - `databasePath` can point to a directory or directly to `registry.lua`.
 - `pluginDirectory` is where refreshed Lua plugin scripts and bundle files are materialized and loaded from.
 - when ReqPack runs inside a workspace that has a local `plugins/` directory, that directory is auto-scanned too.
+- later source layers win: `downloader.pluginSources`, then `registry.sources`, then registry file from `databasePath`, then `overlayPath`
+- if both configured plugin dir and workspace `./plugins` contain same plugin id, workspace scan wins at runtime
 - `overlayPath` is useful when you want to patch or override upstream registry entries locally.
 
 ## Ecosystem-specific Repositories
@@ -209,6 +215,67 @@ Notes:
 - `auth.type` can be `none`, `basic`, `token`, or `ssh`.
 - auth fields support environment-style references such as `${MY_REPO_TOKEN}`.
 - plugin-specific extra fields are allowed and passed through unchanged.
+
+## Advanced Execution And Planner Toggles
+
+Useful less-obvious keys and current defaults:
+
+```lua
+execution = {
+  useTransactionDb = true,
+  deleteCommittedTransactions = true,
+  checkVirtualFileSystemWrite = true,
+  stopOnFirstFailure = false,
+  jobs = 1,
+  jobsMode = "fixed",
+}
+
+planner = {
+  enableProxyExpansion = true,
+  autoDownloadMissingPlugins = true,
+  autoDownloadMissingDependencies = true,
+  topologicallySortGraph = true,
+}
+
+registry = {
+  autoLoadPlugins = true,
+  shutDownPluginsOnExit = true,
+}
+```
+
+Meaning:
+
+- `execution.useTransactionDb`: persist active mutating runs for recovery after interruption
+- `execution.deleteCommittedTransactions`: remove fully committed runs after success
+- `execution.checkVirtualFileSystemWrite`: enables runtime write-policy checks used by thin-layer exec enforcement
+- `planner.enableProxyExpansion`: lets proxy plugins rewrite requests through `resolveProxyRequest()`
+- `planner.autoDownloadMissingPlugins`: fetch missing plugin wrappers during planning
+- `planner.autoDownloadMissingDependencies`: fetch missing plugin dependencies declared in bundles
+- `planner.topologicallySortGraph`: stabilize dependency execution order
+- `registry.autoLoadPlugins`: call `loadPlugin()` automatically when command needs plugin
+- `registry.shutDownPluginsOnExit`: call plugin `shutdown()` on registry teardown
+
+Important thin-layer detail:
+
+- runtime exec policy is only enforced when both `security.requireThinLayer = true` and `execution.checkVirtualFileSystemWrite = true`
+
+## Transaction Database
+
+Default transaction database path is:
+
+- `$XDG_CACHE_HOME/reqpack/transactions`
+
+Mutating runs use transaction DB when `execution.useTransactionDb = true`.
+
+High-level behavior:
+
+- run opens before execution begins
+- items move through statuses such as `planned`, `running`, `success`, `failed`, `committed`
+- interrupted run is recovered on next execution attempt before new active run starts
+- if every item succeeds, run becomes `committed`
+- otherwise run state becomes `failed`
+
+This is why accurate `getMissingPackages()` implementation matters for plugin authors: recovery logic uses it to decide which recorded items still need work.
 
 ## Advanced but Useful CLI Overrides
 
@@ -276,12 +343,15 @@ logging = {
 Note:
 
 - `history.trackInstalled` controls installed-state tracking used by `snapshot` and can stay useful even if append-only history logging is reduced.
+- source-backed caveats such as load-only config fields, host-cache TTL, and self-update target rules are documented in [Configuration Reference](User-Guide-Configuration-Reference).
 
 ## Related Pages
 
 - [Getting Started](User-Guide-Getting-Started)
+- [Command Reference](User-Guide-Command-Reference)
+- [Configuration Reference](User-Guide-Configuration-Reference)
 - [Security, Audit, and SBOM](User-Guide-Security-Audit-and-SBOM)
 - [Remote Mode](User-Guide-Remote-Mode)
 - [Data, State, and Trust](Architecture-Data-State-and-Trust)
-
-[Prev: Getting Started](User-Guide-Getting-Started) | [Up: User Guide](User-Guide) | [Next: Security, Audit, and SBOM](User-Guide-Security-Audit-and-SBOM)
+ 
+[Prev: Command Reference](User-Guide-Command-Reference) | [Up: User Guide](User-Guide) | [Next: Configuration Reference](User-Guide-Configuration-Reference)

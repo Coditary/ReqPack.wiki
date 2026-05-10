@@ -1,6 +1,6 @@
 # Getting Started
 
-[Prev: User Guide](User-Guide) | [Up: User Guide](User-Guide) | [Next: Configuration](User-Guide-Configuration)
+[Prev: User Guide](User-Guide) | [Up: User Guide](User-Guide) | [Next: Command Reference](User-Guide-Command-Reference)
 
 This page covers first-run setup, command syntax, manifests, local targets, and day-one workflow.
 
@@ -174,6 +174,18 @@ Important:
 - snapshot reads from ReqPack history state, not from arbitrary package-manager state.
 - `history.trackInstalled` must be enabled for this to work well.
 
+## Build Native `.rqp` Packages
+
+If you want ReqPack-native package artifact instead of installing through external manager:
+
+```bash
+rqp pack ./my-package
+rqp pack ./my-package --output ./dist/my-package.rqp
+```
+
+Builtin pack expects package project directory with `metadata.json`, `reqpack.lua`, and hook scripts.
+For full layout and payload options, see [Building `rqp` Packages and Repositories](Extending-Building-RQP-Repositories-and-Packages).
+
 ## Automation Through Stdin
 
 There are two useful stdin modes.
@@ -248,8 +260,9 @@ Built-in `rqp` is not a registry-backed wrapper, so wrapper-refresh behavior mai
 ## Related Pages
 
 - [Configuration](User-Guide-Configuration)
+- [Command Reference](User-Guide-Command-Reference)
 - [Security, Audit, and SBOM](User-Guide-Security-Audit-and-SBOM)
 - [Remote Mode](User-Guide-Remote-Mode)
 - [Using Native `rqp` Packages](User-Guide-RQP-Packages)
-
-[Prev: User Guide](User-Guide) | [Up: User Guide](User-Guide) | [Next: Configuration](User-Guide-Configuration)
+ 
+[Prev: User Guide](User-Guide) | [Up: User Guide](User-Guide) | [Next: Command Reference](User-Guide-Command-Reference)

@@ -21,6 +21,7 @@
 - [Extending ReqPack](Extending-ReqPack)
 - [Choosing an Extension Model](Extending-Choosing-an-Extension-Model)
 - [Writing Lua Plugins](Extending-Writing-Lua-Plugins)
+- [Plugin Manifest Dependencies](Extending-Plugin-Manifest-Dependencies)
 - [Lua Plugin Cookbook](Extending-Lua-Plugin-Cookbook)
 - [Testing Lua Plugins](Extending-Testing-Lua-Plugins)
 - [Building Registry Entries](Extending-Building-Registry-Entries)

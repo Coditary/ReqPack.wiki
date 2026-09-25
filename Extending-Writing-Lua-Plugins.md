@@ -1,6 +1,6 @@
 # Writing Lua Plugins
 
-[Prev: Choosing an Extension Model](Extending-Choosing-an-Extension-Model) | [Up: Extending ReqPack](Extending-ReqPack) | [Next: Lua Plugin Cookbook](Extending-Lua-Plugin-Cookbook)
+[Prev: Choosing an Extension Model](Extending-Choosing-an-Extension-Model) | [Up: Extending ReqPack](Extending-ReqPack) | [Next: Plugin Manifest Dependencies](Extending-Plugin-Manifest-Dependencies)
 
 Lua plugins are main ReqPack extension point.
 They wrap package managers and proxy systems while ReqPack handles discovery, planning, request resolution, display, transactions, history, security, audit, and SBOM flows.
@@ -28,6 +28,8 @@ Bundle loader requirements:
 - `metadata.json` must be valid JSON with non-empty `formatVersion = 1`, `name`, `version`, `summary`, `description`, and `license`.
 - `reqpack.lua` must return manifest table with `apiVersion = 1`.
 - `reqpack.lua.depends` is optional array of dependency specs.
+- `reqpack.lua.packages` is optional project-style package list.
+- `reqpack.lua.manifests` is optional array of nested manifest paths relative to plugin directory.
 - `run.lua` is actual Lua plugin implementation.
 - `scripts/install.lua` and `scripts/remove.lua` are required for bundle validity even though normal `LuaBridge` plugins do not execute them.
 
@@ -39,9 +41,27 @@ return {
   depends = {
     "curl",
     "dnf:python3@3.12",
-  }
+  },
+  packages = {
+    { system = "dnf", name = "make" },
+  },
+  manifests = {
+    "drivers/ffmpeg/reqpack.lua",
+  },
 }
 ```
+
+For nested driver manifests, project-style files inside the plugin bundle use:
+
+```lua
+return {
+  packages = {
+    { system = "dnf", name = "ffmpeg" },
+  },
+}
+```
+
+Read [Plugin Manifest Dependencies](Extending-Plugin-Manifest-Dependencies) for full rules on `depends`, `packages`, `manifests`, and `reqpack.manifest`.
 
 Dependency spec forms accepted by bundle manifest:
 
@@ -99,7 +119,12 @@ Arguments are tab-joined.
 ```lua
 reqpack.exec.run(command)
 reqpack.host
+reqpack.manifest.resolve(path)
+reqpack.manifest.load(path)
 ```
+
+`reqpack.manifest` resolves paths relative to `REQPACK_PLUGIN_DIR`.
+See [Plugin Manifest Dependencies](Extending-Plugin-Manifest-Dependencies).
 
 Prefer `context.exec.run(...)` inside plugin action methods.
 It keeps output correlated to current item when ReqPack has single-item context.
@@ -206,11 +231,12 @@ Item correlation behavior:
 
 ## Bundle Dependencies vs Runtime Dependencies
 
-Two dependency surfaces exist.
+Two dependency surfaces exist at the Lua plugin contract level.
 
-`reqpack.lua.depends`:
+`reqpack.lua.depends`, `reqpack.lua.packages`, and `reqpack.lua.manifests`:
 
 - bundle-level dependency manifest
+- resolved by ReqPack core during planning
 - used by planner for plugin dependency provisioning
 - should be source of truth for shipped plugin bundle requirements
 
@@ -219,7 +245,9 @@ Two dependency surfaces exist.
 - still required by runtime interface
 - used by some execution/history fallback paths when bundle manifest is not available
 
-Best practice: keep both consistent.
+Best practice: keep all of these consistent.
+
+For nested manifest files, driver-specific requirements, and runtime lookup with `reqpack.manifest`, read [Plugin Manifest Dependencies](Extending-Plugin-Manifest-Dependencies).
 
 ## Minimal Example
 
@@ -985,10 +1013,11 @@ ReqPack currently checks:
 
 ## Related Pages
 
+- [Plugin Manifest Dependencies](Extending-Plugin-Manifest-Dependencies)
 - [Lua Plugin Cookbook](Extending-Lua-Plugin-Cookbook)
 - [Building Registry Entries](Extending-Building-Registry-Entries)
 - [Testing Lua Plugins](Extending-Testing-Lua-Plugins)
 - [Security, Audit, and SBOM](User-Guide-Security-Audit-and-SBOM)
 - [Architecture Overview](Architecture-Overview)
  
-[Prev: Choosing an Extension Model](Extending-Choosing-an-Extension-Model) | [Up: Extending ReqPack](Extending-ReqPack) | [Next: Lua Plugin Cookbook](Extending-Lua-Plugin-Cookbook)
+[Prev: Choosing an Extension Model](Extending-Choosing-an-Extension-Model) | [Up: Extending ReqPack](Extending-ReqPack) | [Next: Plugin Manifest Dependencies](Extending-Plugin-Manifest-Dependencies)

@@ -26,17 +26,19 @@ Native C++ path is source-level work inside ReqPack, not a drop-in shared-librar
 
 1. [Choosing an Extension Model](Extending-Choosing-an-Extension-Model)
 2. [Writing Lua Plugins](Extending-Writing-Lua-Plugins)
-3. [Lua Plugin Cookbook](Extending-Lua-Plugin-Cookbook)
-4. [Testing Lua Plugins](Extending-Testing-Lua-Plugins)
-5. [Building Registry Entries](Extending-Building-Registry-Entries)
-6. [Building `rqp` Packages and Repositories](Extending-Building-RQP-Repositories-and-Packages)
-7. [Building Native C++ Plugins](Extending-Building-Native-Cpp-Plugins)
+3. [Plugin Manifest Dependencies](Extending-Plugin-Manifest-Dependencies)
+4. [Lua Plugin Cookbook](Extending-Lua-Plugin-Cookbook)
+5. [Testing Lua Plugins](Extending-Testing-Lua-Plugins)
+6. [Building Registry Entries](Extending-Building-Registry-Entries)
+7. [Building `rqp` Packages and Repositories](Extending-Building-RQP-Repositories-and-Packages)
+8. [Building Native C++ Plugins](Extending-Building-Native-Cpp-Plugins)
 
 ## What You Can Extend
 
 - Add a new package-manager wrapper such as `pipx`, `cargo`, or an internal CLI.
 - Add a proxy system such as `java`, which resolves to `maven` or `gradle`.
 - Publish wrappers through a Git-backed registry.
+- Declare plugin dependencies through root `reqpack.lua` and nested plugin manifests.
 - Publish native packages and repos through `rqp`.
 - Add custom repository definitions that plugins consume at runtime.
 - Implement deeper native runtime behavior in C++.
@@ -55,6 +57,7 @@ If you are not sure what to build, use this order:
 
 - [Choosing an Extension Model](Extending-Choosing-an-Extension-Model)
 - [Writing Lua Plugins](Extending-Writing-Lua-Plugins)
+- [Plugin Manifest Dependencies](Extending-Plugin-Manifest-Dependencies)
 - [Lua Plugin Cookbook](Extending-Lua-Plugin-Cookbook)
 - [Testing Lua Plugins](Extending-Testing-Lua-Plugins)
 - [Building Registry Entries](Extending-Building-Registry-Entries)

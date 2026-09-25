@@ -62,11 +62,12 @@ If your goal is **adding your own ecosystem or package manager**:
 1. [Extending ReqPack](Extending-ReqPack)
 2. [Choosing an Extension Model](Extending-Choosing-an-Extension-Model)
 3. [Writing Lua Plugins](Extending-Writing-Lua-Plugins)
-4. [Lua Plugin Cookbook](Extending-Lua-Plugin-Cookbook)
-5. [Testing Lua Plugins](Extending-Testing-Lua-Plugins)
-6. [Building Registry Entries](Extending-Building-Registry-Entries)
-7. [Building `rqp` Packages and Repositories](Extending-Building-RQP-Repositories-and-Packages)
-8. [Building Native C++ Plugins](Extending-Building-Native-Cpp-Plugins)
+4. [Plugin Manifest Dependencies](Extending-Plugin-Manifest-Dependencies)
+5. [Lua Plugin Cookbook](Extending-Lua-Plugin-Cookbook)
+6. [Testing Lua Plugins](Extending-Testing-Lua-Plugins)
+7. [Building Registry Entries](Extending-Building-Registry-Entries)
+8. [Building `rqp` Packages and Repositories](Extending-Building-RQP-Repositories-and-Packages)
+9. [Building Native C++ Plugins](Extending-Building-Native-Cpp-Plugins)
 
 If your goal is **understanding the system**:
 

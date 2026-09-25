@@ -1,6 +1,6 @@
 # Lua Plugin Cookbook
 
-[Prev: Writing Lua Plugins](Extending-Writing-Lua-Plugins) | [Up: Extending ReqPack](Extending-ReqPack) | [Next: Testing Lua Plugins](Extending-Testing-Lua-Plugins)
+[Prev: Plugin Manifest Dependencies](Extending-Plugin-Manifest-Dependencies) | [Up: Extending ReqPack](Extending-ReqPack) | [Next: Testing Lua Plugins](Extending-Testing-Lua-Plugins)
 
 This page shows practical recipes for common plugin patterns.
 For exact runtime contract, read [Writing Lua Plugins](Extending-Writing-Lua-Plugins).
@@ -199,6 +199,57 @@ Useful fields include:
 - `context.host.memory.totalBytes`
 
 If host data looks stale while testing, run `rqp host refresh`.
+
+## Nested Plugin Manifests
+
+Use this when one plugin bundle contains multiple internal drivers or profiles, each with its own dependency manifest.
+
+Root plugin manifest:
+
+```lua
+return {
+  apiVersion = 1,
+  depends = { "dnf:lua" },
+  manifests = {
+    "drivers/ffmpeg/reqpack.lua",
+    "drivers/vllm/reqpack.lua",
+  },
+}
+```
+
+Nested driver manifest at `drivers/ffmpeg/reqpack.lua`:
+
+```lua
+return {
+  packages = {
+    { system = "dnf", name = "ffmpeg" },
+  },
+}
+```
+
+Runtime lookup from `run.lua`:
+
+```lua
+function plugin.install(context, packages)
+  local manifest = reqpack.manifest.load("drivers/ffmpeg")
+  if manifest == nil then
+    context.tx.failed("ffmpeg manifest missing")
+    return false
+  end
+
+  local entry = manifest.packages[1]
+  context.log.info("installing driver dependency " .. entry.system .. ":" .. entry.name)
+  return true
+end
+```
+
+Rules:
+
+- declarative `depends`, `packages`, and `manifests` are expanded by the planner as ENSURE dependencies
+- `reqpack.manifest.load(path)` is for runtime inspection or branching inside plugin logic
+- nested paths are relative to `context.plugin.dir` / `REQPACK_PLUGIN_DIR`
+
+See [Plugin Manifest Dependencies](Extending-Plugin-Manifest-Dependencies).
 
 ## Proxy Plugin Recipe
 
@@ -428,8 +479,9 @@ Recommended mix for each plugin:
 ## Related Pages
 
 - [Writing Lua Plugins](Extending-Writing-Lua-Plugins)
+- [Plugin Manifest Dependencies](Extending-Plugin-Manifest-Dependencies)
 - [Testing Lua Plugins](Extending-Testing-Lua-Plugins)
 - [Building Registry Entries](Extending-Building-Registry-Entries)
 - [Security, Audit, and SBOM](User-Guide-Security-Audit-and-SBOM)
 
-[Prev: Writing Lua Plugins](Extending-Writing-Lua-Plugins) | [Up: Extending ReqPack](Extending-ReqPack) | [Next: Testing Lua Plugins](Extending-Testing-Lua-Plugins)
+[Prev: Plugin Manifest Dependencies](Extending-Plugin-Manifest-Dependencies) | [Up: Extending ReqPack](Extending-ReqPack) | [Next: Testing Lua Plugins](Extending-Testing-Lua-Plugins)

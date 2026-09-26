@@ -2,10 +2,11 @@
 
 [Prev: Writing Lua Plugins](Extending-Writing-Lua-Plugins) | [Up: Extending ReqPack](Extending-ReqPack) | [Next: Lua Plugin Cookbook](Extending-Lua-Plugin-Cookbook)
 
-ReqPack now supports plugin-owned `reqpack.lua` manifests in two ways:
+ReqPack now supports plugin-owned `reqpack.lua` manifests in three ways:
 
 1. **Declarative bundle dependencies** in the plugin root `reqpack.lua`
 2. **Runtime lookup from plugin Lua** through `reqpack.manifest`
+3. **Runtime provisioning from plugin Lua** through `context.packages`, `context.manifest.ensure`, and `context.rqp` (ReqPack **v1.3.1+**)
 
 This page explains how plugin authors declare dependencies and how ReqPack resolves nested manifest files inside a plugin bundle.
 
@@ -226,7 +227,89 @@ Use this API when plugin logic needs manifest contents at runtime, for example:
 - validating that a bundled manifest exists before install,
 - reading feature flags from nested manifest entries.
 
-If you only want ReqPack to provision dependencies automatically, prefer declarative `depends`, `packages`, or `manifests` in the plugin root manifest instead of loading them manually in Lua.
+If you only want ReqPack to provision dependencies automatically before your plugin runs, prefer declarative `depends`, `packages`, or `manifests` in the plugin root manifest instead of loading them manually in Lua.
+
+## Runtime Provisioning From Plugin Lua
+
+Since ReqPack **v1.3.1**, plugins can ask the core executor to install dependencies **during** `plugin.install()` or `plugin.installLocal()` — without shelling out to `rqp install ...`.
+
+These APIs are available on `context` inside action methods. They run in-process through the same executor that invoked your plugin.
+
+| API | Returns | Purpose |
+| --- | --- | --- |
+| `context.packages.ensure(packages)` | `bool` | Install missing packages from a project-style package table |
+| `context.manifest.ensure(path)` | `bool` | Resolve a manifest path, load its `packages`, then ensure them |
+| `context.rqp.installLocal(path)` | `bool` | Hand a local `.rqp` file or directory to the native `rqp` plugin |
+
+Package table shape matches project manifests:
+
+```lua
+{
+  { system = "dnf", name = "ffmpeg-devel" },
+  { system = "dnf", name = "gcc", version = "14.0" },
+}
+```
+
+Path rules for `context.manifest.ensure(path)`:
+
+- explicit paths starting with `.` or `/` resolve from the filesystem (for downloaded driver trees)
+- bare paths such as `drivers/ffmpeg` resolve relative to `context.plugin.dir`
+- missing manifest or empty `packages` table is treated as success (nothing to ensure)
+
+Example: driver downloaded outside the plugin bundle (Wuji-style flow):
+
+```lua
+function plugin.install(context, packages)
+  local driver_dir = download_driver_to_local_store(packages[1].name)
+  if driver_dir == nil then
+    return false
+  end
+
+  -- read reqpack.lua from the downloaded driver tree, then ensure OS deps
+  if not context.manifest.ensure(driver_dir) then
+    context.tx.failed("driver dependency ensure failed")
+    return false
+  end
+
+  return build_driver(driver_dir)
+end
+```
+
+Example: install a downloaded `.rqp` archive in-process:
+
+```lua
+function plugin.install(context, packages)
+  local archive_path = download_catalog_rqp(packages[1])
+  if archive_path == nil then
+    return false
+  end
+
+  if not context.rqp.installLocal(archive_path) then
+    context.tx.failed("rqp installLocal failed")
+    return false
+  end
+
+  return true
+end
+```
+
+### When to use which mechanism
+
+| Goal | Mechanism |
+| --- | --- |
+| Always provision the same deps before any install | declarative `depends` / `packages` / `manifests` in plugin root |
+| Provision deps for one selected driver/profile at runtime | `context.manifest.ensure(path)` after you know the path |
+| Read manifest contents for branching/logging only | `reqpack.manifest.load(path)` |
+| Install a local `.rqp` from plugin logic | `context.rqp.installLocal(path)` |
+| Legacy fallback / bootstrap | `context.exec.run("rqp install ...")` |
+
+Important differences from declarative `manifests`:
+
+- declarative entries must live inside the **installed plugin bundle** and are expanded for **all** listed manifests at plan time
+- `context.manifest.ensure(path)` can target **any** path on disk, including trees your plugin just downloaded
+- declarative provisioning happens **before** `plugin.install()`; runtime ensure happens **inside** your install logic
+
+Do not shell out to `rqp install ...` for normal dependency or `.rqp` work when these context APIs are available.
 
 ## How Resolution Works
 
@@ -338,6 +421,8 @@ rqp install <your-plugin> <package>
 ```
 
 Then verify that ENSURE steps for declared dependencies appear before the main plugin action.
+
+For runtime `context.manifest.ensure(...)` or `context.rqp.installLocal(...)`, verify the missing OS packages or `.rqp` install happens inside the plugin action itself rather than as separate top-level ENSURE steps planned from the plugin root manifest.
 
 ## Related Pages
 

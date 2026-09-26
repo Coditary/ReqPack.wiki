@@ -61,7 +61,7 @@ return {
 }
 ```
 
-Read [Plugin Manifest Dependencies](Extending-Plugin-Manifest-Dependencies) for full rules on `depends`, `packages`, `manifests`, and `reqpack.manifest`.
+Read [Plugin Manifest Dependencies](Extending-Plugin-Manifest-Dependencies) for full rules on `depends`, `packages`, `manifests`, `reqpack.manifest`, and runtime provisioning with `context.packages` / `context.manifest.ensure` / `context.rqp.installLocal`.
 
 Dependency spec forms accepted by bundle manifest:
 
@@ -247,7 +247,7 @@ Two dependency surfaces exist at the Lua plugin contract level.
 
 Best practice: keep all of these consistent.
 
-For nested manifest files, driver-specific requirements, and runtime lookup with `reqpack.manifest`, read [Plugin Manifest Dependencies](Extending-Plugin-Manifest-Dependencies).
+For nested manifest files, driver-specific requirements, runtime lookup with `reqpack.manifest`, and runtime provisioning with `context.packages` / `context.manifest.ensure` / `context.rqp.installLocal`, read [Plugin Manifest Dependencies](Extending-Plugin-Manifest-Dependencies).
 
 ## Minimal Example
 
@@ -567,6 +567,49 @@ Behavior details:
 - if source looks like archive, ReqPack may extract it in place
 - destination path may become directory after extraction
 - local `file://` sources also work
+
+### `context.packages.ensure(packages)` (ReqPack v1.3.1+)
+
+Installs missing packages from a project-style package table during the current plugin action.
+
+```lua
+local ok = context.packages.ensure({
+  { system = "dnf", name = "curl" },
+  { system = "dnf", name = "make", version = "4.4" },
+})
+```
+
+Returns `false` when the executor cannot load a target plugin or the install/ensure action fails.
+Returns `true` when all listed packages are already satisfied or were installed successfully.
+
+Prefer this over `context.exec.run("rqp install ...")` for normal dependency provisioning.
+
+### `context.manifest.ensure(path)` (ReqPack v1.3.1+)
+
+Resolves a manifest path, loads its `packages` table, then calls `context.packages.ensure(...)`.
+
+```lua
+local ok = context.manifest.ensure("drivers/ffmpeg")
+local ok = context.manifest.ensure("/home/user/.local/share/wuji/drivers/ffmpeg")
+```
+
+Path rules match `reqpack.manifest.resolve/load`:
+
+- explicit `.` or `/` paths resolve from the filesystem
+- bare paths resolve relative to `context.plugin.dir`
+- directory arguments resolve to `reqpack.lua` inside that directory
+
+Returns `true` when the manifest is missing or has no packages to ensure.
+
+### `context.rqp.installLocal(path)` (ReqPack v1.3.1+)
+
+Installs a local `.rqp` archive or a directory containing a single nested `.rqp` file through the native `rqp` plugin.
+
+```lua
+local ok = context.rqp.installLocal("/tmp/catalog/package.rqp")
+```
+
+Prefer this over `context.exec.run("rqp install /path/to/file.rqp")`.
 
 ### Global `reqpack` namespace
 

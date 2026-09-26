@@ -243,13 +243,87 @@ function plugin.install(context, packages)
 end
 ```
 
+Runtime provisioning after you know the manifest path (ReqPack v1.3.1+):
+
+```lua
+function plugin.install(context, packages)
+  local driver_dir = "/home/user/.local/share/my-plugin/drivers/ffmpeg"
+
+  if not context.manifest.ensure(driver_dir) then
+    context.tx.failed("failed to ensure ffmpeg driver dependencies")
+    return false
+  end
+
+  return build_driver(driver_dir)
+end
+```
+
 Rules:
 
-- declarative `depends`, `packages`, and `manifests` are expanded by the planner as ENSURE dependencies
+- declarative `depends`, `packages`, and `manifests` are expanded by the planner as ENSURE dependencies before `plugin.install()`
 - `reqpack.manifest.load(path)` is for runtime inspection or branching inside plugin logic
+- `context.manifest.ensure(path)` is for installing deps from a manifest at runtime, including paths outside the plugin bundle
 - nested paths are relative to `context.plugin.dir` / `REQPACK_PLUGIN_DIR`
 
 See [Plugin Manifest Dependencies](Extending-Plugin-Manifest-Dependencies).
+
+## Downloaded Driver Manifest Recipe (Wuji-style)
+
+Use this when the source of truth for driver dependencies lives outside the installed plugin bundle — for example in a separate driver repository that your plugin downloads during `plugin.install()`.
+
+Driver manifest in the external repo at `ffmpeg/reqpack.lua`:
+
+```lua
+return {
+  packages = {
+    { system = "dnf", name = "ffmpeg-devel" },
+    { system = "dnf", name = "gcc" },
+  },
+}
+```
+
+Plugin install flow:
+
+```lua
+function plugin.install(context, packages)
+  local driver_id = packages[1].name
+  local driver_dir = download_and_extract_driver(driver_id)
+  if driver_dir == nil then
+    context.tx.failed("driver download failed")
+    return false
+  end
+
+  if not context.manifest.ensure(driver_dir) then
+    context.tx.failed("driver dependency ensure failed")
+    return false
+  end
+
+  return build_driver(driver_dir)
+end
+```
+
+Rules:
+
+- do **not** rely on declarative root `manifests = { "drivers/ffmpeg/reqpack.lua" }` if that file is **not** shipped inside the installed plugin bundle
+- use an absolute path or a directory path after download; `context.manifest.ensure(driver_dir)` resolves `driver_dir/reqpack.lua`
+- keep declarative root deps only for tools the plugin always needs before any driver-specific work
+
+## Install Downloaded `.rqp` In-Process
+
+When your plugin downloads a catalog `.rqp` archive, prefer the native runtime handoff:
+
+```lua
+function plugin.install(context, packages)
+  local archive_path = download_catalog_rqp(packages[1])
+  if archive_path == nil then
+    return false
+  end
+
+  return context.rqp.installLocal(archive_path)
+end
+```
+
+Do not shell out to `context.exec.run("rqp install " .. archive_path)` when ReqPack v1.3.1+ is available.
 
 ## Proxy Plugin Recipe
 
